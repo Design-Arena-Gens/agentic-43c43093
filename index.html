@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Whisper</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+            cursor: default;
+        }
+
+        #scene-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 70%);
+        }
+
+        .room {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .girl {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, #2a2a2a 0%, #1a1a1a 100%);
+            border-radius: 50%;
+            opacity: 0;
+            animation: fadeInGirl 2s ease-in forwards;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+        }
+
+        .girl::before {
+            content: '';
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(circle, #3a3a3a 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .light-flicker {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .shadow-entity {
+            position: absolute;
+            bottom: 10%;
+            right: 10%;
+            width: 200px;
+            height: 300px;
+            background: radial-gradient(ellipse at center, #000 0%, transparent 70%);
+            opacity: 0;
+            filter: blur(20px);
+            transform: scale(0.5);
+        }
+
+        .shadow-entity::before {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #ff0000 0%, transparent 70%);
+            border-radius: 50%;
+            top: 30%;
+            left: 30%;
+            opacity: 0;
+        }
+
+        .shadow-entity::after {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #ff0000 0%, transparent 70%);
+            border-radius: 50%;
+            top: 30%;
+            right: 30%;
+            opacity: 0;
+        }
+
+        .narrative-text {
+            position: absolute;
+            bottom: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            font-size: 1.2rem;
+            opacity: 0;
+            max-width: 80%;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.8);
+            letter-spacing: 1px;
+            line-height: 1.8;
+        }
+
+        .breathing {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem;
+            opacity: 0;
+            color: #666;
+        }
+
+        @keyframes fadeInGirl {
+            to { opacity: 1; }
+        }
+
+        @keyframes flicker {
+            0%, 10%, 20%, 30%, 100% { opacity: 0.05; }
+            5%, 15%, 25% { opacity: 0.3; }
+        }
+
+        @keyframes breathe {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; }
+        }
+
+        @keyframes shadowCrawl {
+            0% {
+                bottom: 10%;
+                right: 10%;
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            100% {
+                bottom: 45%;
+                right: 45%;
+                transform: scale(1.5);
+                opacity: 0.9;
+            }
+        }
+
+        @keyframes eyesGlow {
+            to { opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 2s ease-in forwards;
+        }
+
+        .fade-out {
+            animation: fadeOut 1s ease-out forwards;
+        }
+
+        .flicker-active {
+            animation: flicker 3s ease-in-out forwards;
+        }
+
+        .breathing-active {
+            animation: breathe 3s ease-in-out infinite;
+        }
+
+        .shadow-crawl-active {
+            animation: shadowCrawl 5s ease-in-out forwards;
+        }
+
+        .eyes-glow {
+            animation: eyesGlow 2s ease-in forwards;
+        }
+
+        .audio-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 0.9rem;
+            color: #666;
+            opacity: 0;
+        }
+
+        @keyframes screamPulse {
+            0%, 100% {
+                background: radial-gradient(circle at center, #1a1a1a 0%, #000 70%);
+            }
+            50% {
+                background: radial-gradient(circle at center, #ff0000 0%, #000 70%);
+                filter: brightness(1.5);
+            }
+        }
+
+        .scream-effect {
+            animation: screamPulse 0.5s ease-in-out 3;
+        }
+    </style>
+</head>
+<body>
+    <div id="scene-container">
+        <div class="room">
+            <div class="girl"></div>
+            <div class="light-flicker"></div>
+            <div class="shadow-entity"></div>
+            <div class="breathing">*breathing heavily*</div>
+            <div class="narrative-text"></div>
+        </div>
+        <div class="audio-indicator">🔊 Audio enabled</div>
+    </div>
+
+    <script>
+        const narrativeSequence = [
+            { text: "A young girl sits alone in a dark, empty room.", delay: 1000, duration: 4000 },
+            { text: "The light flickers…", delay: 5000, duration: 3000, effect: 'flicker' },
+            { text: "Her breathing grows heavier.", delay: 8000, duration: 3000, effect: 'breathing' },
+            { text: "She hears a whisper — soft, cold, and close to her ear.", delay: 11000, duration: 4000, effect: 'whisper' },
+            { text: "She turns around slowly…", delay: 15000, duration: 3000, effect: 'turn' },
+            { text: "But there's nothing there.", delay: 18000, duration: 3000 },
+            { text: "The whisper becomes a growl.", delay: 21000, duration: 3000, effect: 'growl' },
+            { text: "Her heartbeat races.", delay: 24000, duration: 2000, effect: 'heartbeat' },
+            { text: "From the corner of the room… a shadow begins to move.", delay: 26000, duration: 4000, effect: 'shadowStart' },
+            { text: "It crawls closer and closer —", delay: 30000, duration: 3000, effect: 'shadowCrawl' },
+            { text: "until she realizes… It's not a shadow.", delay: 33000, duration: 3000 },
+            { text: "It's something else. Something alive.", delay: 36000, duration: 3000, effect: 'eyes' },
+            { text: "Her scream echoes in the darkness —", delay: 39000, duration: 2000, effect: 'scream' },
+            { text: "and then… silence.", delay: 42000, duration: 3000, effect: 'silence' }
+        ];
+
+        const narrativeText = document.querySelector('.narrative-text');
+        const lightFlicker = document.querySelector('.light-flicker');
+        const breathing = document.querySelector('.breathing');
+        const shadowEntity = document.querySelector('.shadow-entity');
+        const sceneContainer = document.getElementById('scene-container');
+        const girl = document.querySelector('.girl');
+        const audioIndicator = document.querySelector('.audio-indicator');
+
+        // Audio context for sound effects
+        let audioContext;
+        let isAudioEnabled = false;
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                isAudioEnabled = true;
+                audioIndicator.style.opacity = '1';
+                setTimeout(() => {
+                    audioIndicator.style.opacity = '0';
+                }, 2000);
+            }
+        }
+
+        function playTone(frequency, duration, type = 'sine', volume = 0.1) {
+            if (!audioContext) return;
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+            gainNode.gain.value = volume;
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function playWhisper() {
+            // Simulated whisper with filtered noise
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    playTone(100 + Math.random() * 100, 0.3, 'sawtooth', 0.03);
+                }, i * 100);
+            }
+        }
+
+        function playGrowl() {
+            playTone(60, 1.5, 'sawtooth', 0.15);
+            setTimeout(() => playTone(45, 1, 'sawtooth', 0.15), 500);
+        }
+
+        function playHeartbeat() {
+            for (let i = 0; i < 6; i++) {
+                setTimeout(() => {
+                    playTone(80, 0.1, 'sine', 0.2);
+                    setTimeout(() => playTone(80, 0.1, 'sine', 0.15), 150);
+                }, i * 500);
+            }
+        }
+
+        function playScream() {
+            // High pitched scream simulation
+            playTone(800, 0.5, 'sawtooth', 0.3);
+            setTimeout(() => playTone(600, 0.5, 'sawtooth', 0.25), 200);
+            setTimeout(() => playTone(400, 0.5, 'sawtooth', 0.2), 400);
+        }
+
+        function showNarrative(text, duration) {
+            narrativeText.textContent = text;
+            narrativeText.classList.remove('fade-out');
+            narrativeText.classList.add('fade-in');
+
+            setTimeout(() => {
+                narrativeText.classList.remove('fade-in');
+                narrativeText.classList.add('fade-out');
+            }, duration - 1000);
+        }
+
+        function executeEffect(effect) {
+            switch(effect) {
+                case 'flicker':
+                    lightFlicker.classList.add('flicker-active');
+                    setTimeout(() => lightFlicker.classList.remove('flicker-active'), 3000);
+                    break;
+                case 'breathing':
+                    breathing.classList.add('breathing-active');
+                    break;
+                case 'whisper':
+                    playWhisper();
+                    break;
+                case 'turn':
+                    girl.style.transform = 'rotateY(180deg)';
+                    girl.style.transition = 'transform 2s ease-in-out';
+                    break;
+                case 'growl':
+                    playGrowl();
+                    break;
+                case 'heartbeat':
+                    playHeartbeat();
+                    break;
+                case 'shadowStart':
+                    shadowEntity.style.opacity = '0.3';
+                    break;
+                case 'shadowCrawl':
+                    shadowEntity.classList.add('shadow-crawl-active');
+                    break;
+                case 'eyes':
+                    shadowEntity.querySelector('::before');
+                    shadowEntity.classList.add('eyes-glow');
+                    setTimeout(() => {
+                        shadowEntity.style.setProperty('--before-opacity', '1');
+                        shadowEntity.style.setProperty('--after-opacity', '1');
+                    }, 500);
+                    // Workaround for pseudo-elements
+                    const style = document.createElement('style');
+                    style.textContent = `
+                        .shadow-entity::before,
+                        .shadow-entity::after {
+                            opacity: 1 !important;
+                        }
+                    `;
+                    document.head.appendChild(style);
+                    break;
+                case 'scream':
+                    playScream();
+                    sceneContainer.classList.add('scream-effect');
+                    setTimeout(() => sceneContainer.classList.remove('scream-effect'), 1500);
+                    break;
+                case 'silence':
+                    breathing.style.opacity = '0';
+                    setTimeout(() => {
+                        narrativeText.style.opacity = '0';
+                        shadowEntity.style.opacity = '0';
+                        girl.style.opacity = '0';
+                        sceneContainer.style.background = '#000';
+                    }, 2000);
+                    break;
+            }
+        }
+
+        // Initialize audio on first user interaction
+        document.addEventListener('click', initAudio, { once: true });
+        document.addEventListener('keydown', initAudio, { once: true });
+
+        // Start the narrative sequence
+        narrativeSequence.forEach(scene => {
+            setTimeout(() => {
+                showNarrative(scene.text, scene.duration);
+                if (scene.effect) {
+                    executeEffect(scene.effect);
+                }
+            }, scene.delay);
+        });
+
+        // Auto-start hint
+        setTimeout(() => {
+            if (!isAudioEnabled) {
+                const hint = document.createElement('div');
+                hint.style.cssText = `
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    font-size: 0.9rem;
+                    color: #666;
+                    text-align: center;
+                    opacity: 0;
+                    animation: fadeIn 1s ease-in forwards;
+                `;
+                hint.textContent = 'Click anywhere to enable audio';
+                sceneContainer.appendChild(hint);
+
+                setTimeout(() => {
+                    hint.style.animation = 'fadeOut 1s ease-out forwards';
+                    setTimeout(() => hint.remove(), 1000);
+                }, 3000);
+            }
+        }, 500);
+    </script>
+</body>
+</html>
